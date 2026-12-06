@@ -14,7 +14,7 @@ SECRET_KEY = env.str("SECRET_KEY", default="insecure-development-key-change-me")
 DEBUG = env.bool("DEBUG", default=False)
 ALLOWED_HOSTS = env.list("ALLOWED_HOSTS", default=["localhost", "127.0.0.1"])
 
-LOCAL_APPS: list[str] = []
+LOCAL_APPS: list[str] = ["src.apps.fuel"]
 
 INSTALLED_APPS = [
     "django.contrib.admin",
@@ -38,6 +38,10 @@ MIDDLEWARE = [
 ]
 
 ROOT_URLCONF = "src.conf.urls"
+
+# OpenStreetMap blocks tile requests without a Referer; Django's default
+# ("same-origin") would strip it from the map page's requests to the tile server.
+SECURE_REFERRER_POLICY = "strict-origin-when-cross-origin"
 
 TEMPLATES = [
     {

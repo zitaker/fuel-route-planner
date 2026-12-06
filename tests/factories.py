@@ -48,3 +48,73 @@ class GeocodeResponseData:
             "type": "FeatureCollection",
             "features": [result.to_feature() for result in self.results],
         }
+
+
+@dataclass(frozen=True, slots=True)
+class GeonamesRecordData:
+    """One line of the GeoNames ``US.txt`` dump (19 tab separated columns)."""
+
+    name: str = "Amchitka"
+    ascii_name: str | None = None
+    lat: float = 51.56722
+    lon: float = 178.8775
+    feature_class: str = "P"
+    state: str = "AK"
+    population: int = 0
+
+    def to_line(self) -> str:
+        """Return the record as a dump line."""
+        columns = [
+            "4045510",
+            self.name,
+            self.ascii_name or self.name,
+            "",
+            str(self.lat),
+            str(self.lon),
+            self.feature_class,
+            "PPL",
+            "US",
+            "",
+            self.state,
+            "016",
+            "",
+            "",
+            str(self.population),
+            "",
+            "30",
+            "America/Adak",
+            "2010-01-30",
+        ]
+        return "\t".join(columns)
+
+
+@dataclass(frozen=True, slots=True)
+class CsvRowData:
+    """One row of the fuel prices CSV."""
+
+    opis_id: str = "7"
+    name: str = "WOODSHED OF BIG CABIN"
+    address: str = "I-44, EXIT 283 & US-69"
+    city: str = "Big Cabin"
+    state: str = "OK"
+    price: str = "3.00733333"
+
+    def to_line(self) -> str:
+        """Return the row as a CSV line."""
+        return (
+            f'{self.opis_id},{self.name},"{self.address}",{self.city},'
+            f"{self.state},307,{self.price}"
+        )
+
+
+CSV_HEADER = "OPIS Truckstop ID,Truckstop Name,Address,City,State,Rack ID,Retail Price"
+
+
+def build_csv(rows: list[CsvRowData]) -> str:
+    """Return CSV text with the project header and the given rows."""
+    return "\n".join([CSV_HEADER, *(row.to_line() for row in rows)]) + "\n"
+
+
+def build_geonames(records: list[GeonamesRecordData]) -> str:
+    """Return GeoNames dump text for the given records."""
+    return "\n".join(record.to_line() for record in records) + "\n"
