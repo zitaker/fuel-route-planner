@@ -1,0 +1,75 @@
+{% extends "admin/base_site.html" %}
+
+{% block breadcrumbs %}
+<div class="breadcrumbs">
+  <a href="{% url 'admin:index' %}">Home</a> &rsaquo; Route planner
+</div>
+{% endblock %}
+
+{% block content %}
+<form method="post">
+  {% csrf_token %}
+  {{ form.non_field_errors }}
+  <fieldset class="module aligned">
+    {% for field in form %}
+    <div class="form-row">
+      {{ field.errors }}
+      {{ field.label_tag }} {{ field }}
+    </div>
+    {% endfor %}
+  </fieldset>
+  <div class="submit-row">
+    <input type="submit" value="Plan route" class="default">
+  </div>
+</form>
+
+{% if result %}
+<h2>Result</h2>
+<table>
+  <tr><th>Distance</th><td>{{ result.route.distance_miles }} miles</td></tr>
+  <tr><th>Driving time</th><td>{{ result.route.duration_hours }} h</td></tr>
+  <tr><th>Fuel purchased</th><td>{{ result.total_gallons_purchased|floatformat:3 }} gal</td></tr>
+  <tr><th>Total fuel cost</th><td><strong>${{ result.total_cost|floatformat:2 }}</strong></td></tr>
+  <tr>
+    <th>Assumptions</th>
+    <td>
+      range {{ result.assumptions.range_miles|floatformat:0 }} miles,
+      {{ result.assumptions.miles_per_gallon|floatformat:0 }} mpg,
+      full tank at the start
+    </td>
+  </tr>
+</table>
+
+<h2>Fuel stops ({{ result.fuel_stops|length }})</h2>
+{% if result.fuel_stops %}
+<table>
+  <thead>
+    <tr>
+      <th>#</th><th>Station</th><th>City</th><th>Route mile</th>
+      <th>Price, $/gal</th><th>Gallons</th><th>Cost, $</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for stop in result.fuel_stops %}
+    <tr>
+      <td>{{ forloop.counter }}</td>
+      <td>{{ stop.name }}</td>
+      <td>{{ stop.city }}, {{ stop.state }}</td>
+      <td>{{ stop.route_mile }}</td>
+      <td>{{ stop.price_per_gallon|floatformat:3 }}</td>
+      <td>{{ stop.gallons|floatformat:3 }}</td>
+      <td>{{ stop.cost|floatformat:2 }}</td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% else %}
+<p>No fuel stops needed: a full tank is enough for this route.</p>
+{% endif %}
+
+<h2>Map</h2>
+<iframe title="Route map" srcdoc="{{ map_html }}"
+        style="width: 100%; height: 600px; border: 1px solid #ccc;"></iframe>
+<p><a href="{{ result.map_url }}" target="_blank">Open the map in a new tab</a></p>
+{% endif %}
+{% endblock %}
