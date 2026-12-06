@@ -10,6 +10,7 @@ from pytest_mock import MockerFixture
 
 from tests.factories import (
     CsvRowData,
+    DirectionsResponseData,
     GeocodeResponseData,
     GeonamesRecordData,
     build_csv,
@@ -35,6 +36,17 @@ def ors_geocode(mocker: MockerFixture) -> Any:
     """
     mock = mocker.patch("src.contrib.geocoding.services.geocode.pelias_search")
     mock.return_value = GeocodeResponseData().to_payload()
+    return mock
+
+
+@pytest.fixture
+def ors_directions(mocker: MockerFixture) -> Any:
+    """Patch the ORS directions call and return the mock.
+
+    Set ``ors_directions.return_value = DirectionsResponseData(...).to_payload()``.
+    """
+    mock = mocker.patch("src.contrib.routing.client.directions.directions")
+    mock.return_value = DirectionsResponseData().to_payload()
     return mock
 
 

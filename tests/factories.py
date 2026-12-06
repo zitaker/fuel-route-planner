@@ -118,3 +118,47 @@ def build_csv(rows: list[CsvRowData]) -> str:
 def build_geonames(records: list[GeonamesRecordData]) -> str:
     """Return GeoNames dump text for the given records."""
     return "\n".join(record.to_line() for record in records) + "\n"
+
+
+@dataclass(frozen=True, slots=True)
+class DirectionsResponseData:
+    """ORS directions response (``format="geojson"``) with a single route."""
+
+    coordinates: tuple[tuple[float, float], ...] = (
+        (-87.629771, 41.8781),
+        (-87.629757, 41.877512),
+        (-87.906500, 43.038896),
+    )
+    distance_m: float = 148240.9
+    duration_s: float = 6132.4
+
+    def to_payload(self) -> dict[str, Any]:
+        """Return the response dict that ``openrouteservice`` returns."""
+        lons = [c[0] for c in self.coordinates]
+        lats = [c[1] for c in self.coordinates]
+        bbox = [min(lons), min(lats), max(lons), max(lats)]
+        summary = {"distance": self.distance_m, "duration": self.duration_s}
+        return {
+            "type": "FeatureCollection",
+            "bbox": bbox,
+            "features": [
+                {
+                    "type": "Feature",
+                    "bbox": bbox,
+                    "geometry": {
+                        "type": "LineString",
+                        "coordinates": [list(c) for c in self.coordinates],
+                    },
+                    "properties": {
+                        "segments": [{**summary}],
+                        "summary": summary,
+                        "way_points": [0, len(self.coordinates) - 1],
+                    },
+                }
+            ],
+            "metadata": {
+                "service": "routing",
+                "engine": {"version": "10.1.1"},
+                "query": {"profile": "driving-car", "format": "geojson"},
+            },
+        }
