@@ -1,0 +1,31 @@
+[project]
+name = "fuel-route-planner"
+version = "0.1.0"
+description = "API that plans a route across the USA with cost-optimal fuel stops"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "Django==6.1.4",
+    "django-environ==0.14.0",
+    "django-ninja==1.8.0",
+    "pydantic==2.14.4",
+    "openrouteservice==2.4.0",
+    "folium==1.0.0",
+    "requests==2.34.2",
+    "numpy==2.5.5",
+    "scipy==1.18.1",
+    "shapely==2.2.0",
+]
+
+[project.optional-dependencies]
+test = [
+    "pytest==9.2.0",
+    "pytest-django==4.14.0",
+    "pytest-mock==3.17.0",
+]
+
+[tool.pytest.ini_options]
+DJANGO_SETTINGS_MODULE = "src.conf.settings"
+python_files = "test_*.py"
+addopts = "--create-db"
+testpaths = "tests"

@@ -221,3 +221,9 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Project
+logging.log*
+fuel_cache/
+*.sqlite3
+staticfiles/
