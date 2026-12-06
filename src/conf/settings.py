@@ -14,7 +14,7 @@ SECRET_KEY = env.str("SECRET_KEY", default="insecure-development-key-change-me")
 DEBUG = env.bool("DEBUG", default=False)
 ALLOWED_HOSTS = env.list("ALLOWED_HOSTS", default=["localhost", "127.0.0.1"])
 
-LOCAL_APPS: list[str] = ["src.apps.fuel"]
+LOCAL_APPS: list[str] = ["src.apps.fuel", "src.apps.planner"]
 
 INSTALLED_APPS = [
     "django.contrib.admin",
