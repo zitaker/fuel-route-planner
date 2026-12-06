@@ -1,0 +1,197 @@
+{
+  "info": {
+    "name": "Fuel Route Planner",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:8000"
+    },
+    {
+      "key": "map_url",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "New York -> Los Angeles",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"start\": {\n    \"lat\": 40.7128,\n    \"lon\": -74.006\n  },\n  \"finish\": {\n    \"lat\": 34.0522,\n    \"lon\": -118.2437\n  }\n}"
+        },
+        "url": {
+          "raw": "{{base_url}}/api/route/",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "route",
+            ""
+          ]
+        },
+        "description": "Cross-country route with many fuel stops."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const data = pm.response.json();",
+              "pm.test('status is 200', () => pm.response.to.have.status(200));",
+              "pm.test('has stops and cost', () => pm.expect(data.total_cost).to.be.a('number'));",
+              "pm.collectionVariables.set('map_url', data.map_url);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Miami -> Seattle",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"start\": {\n    \"lat\": 25.7617,\n    \"lon\": -80.1918\n  },\n  \"finish\": {\n    \"lat\": 47.6062,\n    \"lon\": -122.3321\n  }\n}"
+        },
+        "url": {
+          "raw": "{{base_url}}/api/route/",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "route",
+            ""
+          ]
+        },
+        "description": "Longest diagonal route."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const data = pm.response.json();",
+              "pm.test('status is 200', () => pm.response.to.have.status(200));",
+              "pm.test('has stops and cost', () => pm.expect(data.total_cost).to.be.a('number'));",
+              "pm.collectionVariables.set('map_url', data.map_url);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Chicago -> Milwaukee (no stops)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"start\": {\n    \"lat\": 41.8781,\n    \"lon\": -87.6298\n  },\n  \"finish\": {\n    \"lat\": 43.0389,\n    \"lon\": -87.9065\n  }\n}"
+        },
+        "url": {
+          "raw": "{{base_url}}/api/route/",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "route",
+            ""
+          ]
+        },
+        "description": "Shorter than one tank: no purchases."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const data = pm.response.json();",
+              "pm.test('status is 200', () => pm.response.to.have.status(200));",
+              "pm.test('has stops and cost', () => pm.expect(data.total_cost).to.be.a('number'));",
+              "pm.collectionVariables.set('map_url', data.map_url);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Error: start outside the USA",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"start\": {\n    \"lat\": 51.5,\n    \"lon\": -0.12\n  },\n  \"finish\": {\n    \"lat\": 34.0522,\n    \"lon\": -118.2437\n  }\n}"
+        },
+        "url": {
+          "raw": "{{base_url}}/api/route/",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "route",
+            ""
+          ]
+        },
+        "description": "Returns 422 point_outside_usa."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('422 point_outside_usa', () => { pm.response.to.have.status(422); pm.expect(pm.response.json().error.code).to.eql('point_outside_usa'); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Map of the last route",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{map_url}}",
+          "host": [
+            "{{map_url}}"
+          ]
+        },
+        "description": "HTML map; run a route request first."
+      }
+    }
+  ]
+}
