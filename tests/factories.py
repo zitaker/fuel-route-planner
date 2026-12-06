@@ -162,3 +162,36 @@ class DirectionsResponseData:
                 "query": {"profile": "driving-car", "format": "geojson"},
             },
         }
+
+
+def straight_route(
+    start: tuple[float, float], finish: tuple[float, float], points: int = 11
+) -> tuple[tuple[float, float], ...]:
+    """Return ``points`` evenly spaced ``(lon, lat)`` pairs from start to finish."""
+    return tuple(
+        (
+            start[0] + (finish[0] - start[0]) * i / (points - 1),
+            start[1] + (finish[1] - start[1]) * i / (points - 1),
+        )
+        for i in range(points)
+    )
+
+
+@dataclass(frozen=True, slots=True)
+class StationRowData:
+    """Values of a ``FuelStation`` database row."""
+
+    opis_id: int = 1
+    name: str = "TEST STOP"
+    address: str = "I-80, EXIT 1"
+    city: str = "Somewhere"
+    state: str = "NE"
+    price: str = "3.000"
+    lat: float = 41.0
+    lon: float = -100.0
+
+    def create(self) -> Any:
+        """Save the row and return the ``FuelStation`` model instance."""
+        from src.apps.fuel.models import FuelStation
+
+        return FuelStation.objects.create(**asdict(self))

@@ -8,6 +8,7 @@ import pytest
 from django.core.cache import cache
 from pytest_mock import MockerFixture
 
+from src.apps.planner.stations import reset_station_index
 from tests.factories import (
     CsvRowData,
     DirectionsResponseData,
@@ -19,13 +20,14 @@ from tests.factories import (
 
 
 @pytest.fixture(autouse=True)
-def _isolated_settings(settings: Any) -> None:
+def _isolated_settings(settings: Any, tmp_path: Path) -> None:
     """Use a fake ORS key and an in-memory cache so no test touches the network."""
     settings.ORS_API_KEY = "test-key"
     settings.CACHES = {
         "default": {"BACKEND": "django.core.cache.backends.locmem.LocMemCache"}
     }
     cache.clear()
+    reset_station_index()
 
 
 @pytest.fixture
